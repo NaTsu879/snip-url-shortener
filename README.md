@@ -2,7 +2,7 @@
 
 **A small full stack web app built with Django, PostgreSQL and plain HTML, CSS and JavaScript (no frontend framework).** Paste a long link, get a short one, and see who clicked it and when.
 
-> **Live demo:** `https://snip-shortener.onrender.com`
+> **Live demo:** **https://snip-url-shortener-18xu.onrender.com**
 > **Demo login:** `demo@snip.dev` / `Demo@1234`
 >
 > Hosted on a free tier: the first visit after 15 minutes of inactivity can take about a minute to load.
@@ -28,8 +28,8 @@ To practise the fundamentals of web development without a framework hiding them:
 ## Features
 
 ### Core
-- **Shorten a link:** paste a URL and get `snip-shortener.onrender.com/aB3x9Q`
-- **Custom alias (optional):** `snip-shortener.onrender.com/my-portfolio`
+- **Shorten a link:** paste a URL and get `snip-url-shortener-18xu.onrender.com/aB3x9Q`
+- **Custom alias (optional):** `snip-url-shortener-18xu.onrender.com/my-portfolio`
 - **Expiry date (optional):** expired links show a friendly "This link has expired" page
 - **Redirect:** visiting a short link redirects to the original URL with HTTP 302
 - **Click tracking:** each visit stores the time, referrer, device type (mobile/desktop/tablet) and browser
@@ -233,8 +233,8 @@ python manage.py runserver
 | `SECRET_KEY` | random 50-character string |
 | `DEBUG` | `True` locally, `False` in production |
 | `DATABASE_URL` | `postgresql://postgres:postgres@db:5432/snip` |
-| `ALLOWED_HOSTS` | `localhost,snip-shortener.onrender.com` |
-| `CSRF_TRUSTED_ORIGINS` | `https://snip-shortener.onrender.com` |
+| `ALLOWED_HOSTS` | `localhost,snip-url-shortener-18xu.onrender.com` |
+| `CSRF_TRUSTED_ORIGINS` | **https://snip-url-shortener-18xu.onrender.com** |
 
 ---
 
