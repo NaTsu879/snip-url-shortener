@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Link expired · Snip{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <p class="error-code">⏳</p>
+  <h1>This link has expired</h1>
+  <p class="muted">The owner set it to stop working on {{ link.expires_at|date:"F j, Y" }} at {{ link.expires_at|date:"H:i" }}.</p>
+  <a href="{% url 'links:home' %}" class="button">Create your own short link</a>
+</div>
+{% endblock %}

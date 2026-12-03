@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="hero">
+  <h1>Short links, with the story behind every click.</h1>
+  <p class="lead">Paste a long link, get a short one, and see who clicked it and when.</p>
+</section>
+
+<section class="card shorten-card">
+  <form id="shorten-form" method="post" action="{% url 'links:home' %}" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_url">Long URL</label>
+      <div class="input-row">
+        {{ form.url }}
+        <button type="submit" class="button" id="shorten-button">Shorten</button>
+      </div>
+      <p class="field-error" id="error-url" role="alert">{{ form.url.errors|join:" " }}</p>
+    </div>
+
+    <details class="options" {% if form.alias.value or form.expires_at.value or form.title.value %}open{% endif %}>
+      <summary>Options: custom alias, label, expiry</summary>
+      <div class="options-grid">
+        <div class="field">
+          <label for="id_alias">Custom alias <span class="muted">(optional)</span></label>
+          <div class="prefixed">
+            <span class="prefix">{{ request.get_host }}/</span>
+            {{ form.alias }}
+          </div>
+          <p class="hint">3–30 letters, numbers or dashes.</p>
+          <p class="field-error" id="error-alias" role="alert">{{ form.alias.errors|join:" " }}</p>
+        </div>
+        <div class="field">
+          <label for="id_title">Label <span class="muted">(optional)</span></label>
+          {{ form.title }}
+        </div>
+        <div class="field">
+          <label for="id_expires_at">Expires <span class="muted">(optional)</span></label>
+          {{ form.expires_at }}
+          <p class="field-error" id="error-expires_at" role="alert">{{ form.expires_at.errors|join:" " }}</p>
+        </div>
+      </div>
+    </details>
+    <p class="field-error" id="error-form" role="alert">{{ form.non_field_errors|join:" " }}</p>
+  </form>
+</section>
+
+<section id="result" class="card result-card" {% if not created %}hidden{% endif %} aria-live="polite">
+  <div class="result-main">
+    <p class="muted">Your short link</p>
+    <div class="short-link-row">
+      <a id="result-link" class="short-link" href="{{ created_url }}" target="_blank" rel="noopener">{{ created_url }}</a>
+      <button type="button" class="button button-secondary copy-button" data-copy-target="#result-link">Copy</button>
+    </div>
+    <p class="muted truncate" id="result-target">→ {{ created.target_url }}</p>
+    <p class="result-actions">
+      <a id="result-stats" href="{% if created and created.owner_id %}{% url 'links:stats' created.code %}{% endif %}" {% if not created.owner_id %}hidden{% endif %}>View analytics</a>
+      {% if not user.is_authenticated %}<span class="muted" id="result-login-hint"><a href="{% url 'accounts:signup' %}">Sign up</a> to track clicks on your links.</span>{% endif %}
+    </p>
+  </div>
+  <div class="qr">
+    <img id="result-qr" src="{% if created %}{% url 'links:qr' created.code %}{% endif %}" alt="QR code for the short link" width="148" height="148">
+    <a id="result-qr-download" href="{% if created %}{% url 'links:qr' created.code %}?download=1{% endif %}" download>Download PNG</a>
+  </div>
+</section>
+
+{% if recent %}
+<section class="recent">
+  <div class="section-header">
+    <h2>Your recent links</h2>
+    <a href="{% url 'links:dashboard' %}">All links →</a>
+  </div>
+  <ul class="link-list">
+    {% for link in recent %}
+      <li>
+        <a href="{% url 'links:stats' link.code %}" class="code">/{{ link.code }}</a>
+        <span class="truncate muted">{{ link.title|default:link.target_url }}</span>
+        <span class="pill">{{ link.click_count }} click{{ link.click_count|pluralize }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="features">
+  <div><h3>302 redirects</h3><p>Every visit goes through Snip, so every click is counted.</p></div>
+  <div><h3>Click analytics</h3><p>Clicks per day, top referrers, devices and browsers.</p></div>
+  <div><h3>Safe by default</h3><p>Only http(s) links, no redirect loops, no raw IP addresses stored.</p></div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/shorten.js' %}"></script>{% endblock %}

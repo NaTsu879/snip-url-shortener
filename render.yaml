@@ -1,0 +1,29 @@
+﻿# Optional Render Blueprint (New -> Blueprint). You can also create the Web Service by hand;
+# see "Deployment" in README.md. Values with `sync: false` are asked for in the dashboard.
+services:
+  - type: web
+    name: snip-shortener
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput &&
+      python manage.py createcachetable
+    startCommand: gunicorn config.wsgi:application --workers 2 --access-logfile -
+    healthCheckPath: /health/
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        sync: false # Neon connection string, ending in ?sslmode=require
+      - key: ALLOWED_HOSTS
+        sync: false # e.g. snip-shortener.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false # e.g. https://snip-shortener.onrender.com

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up · Snip{% endblock %}
+
+{% block content %}
+<div class="auth card">
+  <h1>Create your account</h1>
+  <p class="muted">Manage your links and see who clicks them.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="field-error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<p class="field-error">{{ field.errors|join:" " }}</p>{% endif %}
+        {% if field.name == "password1" %}<p class="hint">At least 8 characters, not too common or all numbers.</p>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="button button-block">Sign up</button>
+  </form>
+  <p class="muted">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</div>
+{% endblock %}

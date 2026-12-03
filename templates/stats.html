@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Stats for /{{ link.code }} · Snip{% endblock %}
+
+{% block content %}
+<a href="{% url 'links:dashboard' %}" class="back">← All links</a>
+<div class="page-header">
+  <div class="min-w-0">
+    <h1><span class="code">/{{ link.code }}</span></h1>
+    {% if link.title %}<p>{{ link.title }}</p>{% endif %}
+    <p class="muted truncate">→ <a href="{{ link.target_url }}" target="_blank" rel="noopener noreferrer">{{ link.target_url }}</a></p>
+    <p class="muted small">
+      Created {{ link.created_at|date:"M j, Y" }}
+      {% if link.expires_at %}· {% if link.is_expired %}expired{% else %}expires{% endif %} {{ link.expires_at|date:"M j, Y H:i" }}{% endif %}
+      {% if not link.is_active %}· <span class="badge badge-disabled">Disabled</span>{% endif %}
+    </p>
+  </div>
+  <div class="qr qr-small">
+    <img src="{% url 'links:qr' link.code %}" alt="QR code for {{ short_url }}" width="112" height="112">
+    <a href="{% url 'links:qr' link.code %}?download=1" download>Download QR</a>
+  </div>
+</div>
+
+<div class="short-link-row">
+  <a id="short-url" class="short-link" href="{{ short_url }}" target="_blank" rel="noopener">{{ short_url }}</a>
+  <button type="button" class="button button-secondary copy-button" data-copy-target="#short-url">Copy</button>
+</div>
+
+<div class="toolbar">
+  <label for="days">Period</label>
+  <select id="days">
+    <option value="7">Last 7 days</option>
+    <option value="30" selected>Last 30 days</option>
+    <option value="90">Last 90 days</option>
+  </select>
+</div>
+
+<div id="stats" data-url="{% url 'links:api-link-stats' link.code %}" aria-busy="true">
+  <div class="stat-cards">
+    <div class="card stat"><p class="muted">Clicks in period</p><p class="stat-value" id="total-clicks">–</p></div>
+    <div class="card stat"><p class="muted">All-time clicks</p><p class="stat-value" id="all-time-clicks">–</p></div>
+    <div class="card stat"><p class="muted">Top referrer</p><p class="stat-value small-value" id="top-referrer">–</p></div>
+    <div class="card stat"><p class="muted">Mobile share</p><p class="stat-value" id="mobile-share">–</p></div>
+  </div>
+
+  <div class="charts">
+    <div class="card chart-card chart-wide">
+      <h2>Clicks per day</h2>
+      <div class="chart-box"><canvas id="daily-chart" aria-label="Clicks per day line chart" role="img"></canvas></div>
+    </div>
+    <div class="card chart-card">
+      <h2>Devices</h2>
+      <div class="chart-box"><canvas id="device-chart" aria-label="Device breakdown doughnut chart" role="img"></canvas></div>
+    </div>
+    <div class="card chart-card">
+      <h2>Top referrers</h2>
+      <ol class="bar-list" id="referrers"></ol>
+    </div>
+    <div class="card chart-card">
+      <h2>Browsers</h2>
+      <ol class="bar-list" id="browsers"></ol>
+    </div>
+  </div>
+  <p class="field-error" id="stats-error" role="alert"></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/stats.js' %}" defer></script>
+{% endblock %}

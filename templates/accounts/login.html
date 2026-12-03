@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Log in · Snip{% endblock %}
+
+{% block content %}
+<div class="auth card">
+  <h1>Log in</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<p class="field-error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">Email</label>
+      {{ form.username }}
+      <p class="field-error">{{ form.username.errors|join:" " }}</p>
+    </div>
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      <p class="field-error">{{ form.password.errors|join:" " }}</p>
+    </div>
+    <button type="submit" class="button button-block">Log in</button>
+  </form>
+  <p class="muted">No account? <a href="{% url 'accounts:signup' %}">Sign up</a></p>
+  <p class="hint">Demo: <code>demo@snip.dev</code> / <code>Demo@1234</code></p>
+</div>
+{% endblock %}

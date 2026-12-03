@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your links · Snip{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Your links</h1>
+    <p class="muted">{{ links|length }} link{{ links|length|pluralize }}</p>
+  </div>
+  <a href="{% url 'links:home' %}" class="button">+ New link</a>
+</div>
+
+{% if links %}
+  <div class="toolbar">
+    <label class="visually-hidden" for="search">Search links</label>
+    <input type="search" id="search" placeholder="Search by code, title or URL…" autocomplete="off">
+    <p class="muted" id="search-count" aria-live="polite"></p>
+  </div>
+
+  <div class="table-wrap card">
+    <table class="links-table">
+      <thead>
+        <tr>
+          <th scope="col">Short link</th>
+          <th scope="col">Destination</th>
+          <th scope="col" class="num">Clicks</th>
+          <th scope="col">Created</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for link in links %}
+          <tr data-code="{{ link.code }}" data-search="{{ link.code|lower }} {{ link.title|lower }} {{ link.target_url|lower }}">
+            <td>
+              <a href="{% url 'links:stats' link.code %}" class="code" id="link-{{ link.code }}"
+                 data-short-url="{{ request.scheme }}://{{ request.get_host }}/{{ link.code }}">/{{ link.code }}</a>
+              {% if link.title %}<div class="muted small">{{ link.title }}</div>{% endif %}
+            </td>
+            <td class="truncate-cell"><a href="{{ link.target_url }}" target="_blank" rel="noopener noreferrer" class="muted">{{ link.target_url }}</a></td>
+            <td class="num">{{ link.click_count }}</td>
+            <td><time datetime="{{ link.created_at|date:'c' }}">{{ link.created_at|date:"M j, Y" }}</time></td>
+            <td>
+              {% if link.is_expired %}
+                <span class="badge badge-expired">Expired</span>
+              {% elif link.is_active %}
+                <span class="badge badge-active" data-status>Active</span>
+              {% else %}
+                <span class="badge badge-disabled" data-status>Disabled</span>
+              {% endif %}
+            </td>
+            <td class="actions">
+              <button type="button" class="link-button copy-short" data-code="{{ link.code }}">Copy</button>
+              {% if not link.is_expired %}
+                <button type="button" class="link-button toggle-active" data-active="{{ link.is_active|yesno:'true,false' }}">
+                  {{ link.is_active|yesno:"Disable,Enable" }}
+                </button>
+              {% endif %}
+              <a href="{% url 'links:stats' link.code %}">Stats</a>
+              <button type="button" class="link-button danger delete-link">Delete</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" id="no-results" hidden>No links match your search.</p>
+{% else %}
+  <div class="card empty">
+    <p><strong>No links yet.</strong></p>
+    <p class="muted">Shorten your first link and it will show up here.</p>
+    <a href="{% url 'links:home' %}" class="button">Shorten a link</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
