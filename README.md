@@ -21,7 +21,6 @@ To practise the fundamentals of web development without a framework hiding them:
 | Database design | Two related tables, a unique index for fast lookups, aggregated click stats |
 | Git/GitHub | Feature branches, meaningful commits, GitHub Actions CI |
 | Problem solving | Short-code generation and collisions, blocking unsafe URLs, redirect performance |
-| Docker | `docker compose up` runs the app and PostgreSQL |
 
 ---
 
@@ -65,7 +64,7 @@ To practise the fundamentals of web development without a framework hiding them:
 | Static files | WhiteNoise |
 | Server | Gunicorn |
 | Testing | pytest, pytest-django |
-| DevOps | Docker, Docker Compose, GitHub Actions |
+| CI | GitHub Actions |
 | Hosting | Render (free web service) + Neon (free PostgreSQL) |
 
 ---
@@ -182,8 +181,6 @@ snip/
 │       ├── shorten.js      # form submit with fetch(), live validation
 │       ├── dashboard.js    # search and delete without page reload
 │       └── stats.js        # Chart.js charts
-├── Dockerfile
-├── docker-compose.yml
 ├── render.yaml             # optional Render Blueprint
 ├── .github/workflows/ci.yml
 ├── requirements.txt
@@ -208,16 +205,6 @@ python manage.py seed_demo --reset   # wipe and recreate
 ```bash
 git clone https://github.com/NaTsu879/snip-url-shortener.git
 cd snip-url-shortener
-cp .env.example .env
-docker compose up --build          # also runs migrate + createcachetable on start
-docker compose exec web python manage.py seed_demo
-```
-
-Open `http://localhost:8000`.
-
-Without Docker (uses a local SQLite file by default; set `DATABASE_URL` in `.env` for PostgreSQL):
-
-```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env
@@ -226,15 +213,17 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
+Open `http://localhost:8000`. This uses a local SQLite file by default; set `DATABASE_URL` in `.env` to use PostgreSQL.
+
 ### Environment variables
 
 | Variable | Example |
 |---|---|
 | `SECRET_KEY` | random 50-character string |
 | `DEBUG` | `True` locally, `False` in production |
-| `DATABASE_URL` | `postgresql://postgres:postgres@db:5432/snip` |
+| `DATABASE_URL` | `postgresql://user:password@host:5432/snip` |
 | `ALLOWED_HOSTS` | `localhost,snip-url-shortener-18xu.onrender.com` |
-| `CSRF_TRUSTED_ORIGINS` | **https://snip-url-shortener-18xu.onrender.com** |
+| `CSRF_TRUSTED_ORIGINS` | `https://snip-url-shortener-18xu.onrender.com` |
 
 ---
 
