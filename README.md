@@ -7,8 +7,6 @@
 >
 > Hosted on a free tier: the first visit after 15 minutes of inactivity can take about a minute to load.
 
-![screenshot](docs/screenshot-dashboard.png)
-
 ---
 
 ## Why I built this
@@ -176,7 +174,7 @@ snip/
 │   ├── home.html
 │   ├── dashboard.html
 │   ├── stats.html
-│   └── errors/             # 404.html, expired.html
+│   └── errors/             # 404.html, expired.html, 500.html
 ├── static/
 │   ├── css/styles.css
 │   └── js/
@@ -208,8 +206,8 @@ python manage.py seed_demo --reset   # wipe and recreate
 ## Running locally
 
 ```bash
-git clone https://github.com/<you>/snip.git
-cd snip
+git clone https://github.com/NaTsu879/snip-url-shortener.git
+cd snip-url-shortener
 cp .env.example .env
 docker compose up --build          # also runs migrate + createcachetable on start
 docker compose exec web python manage.py seed_demo
@@ -217,7 +215,7 @@ docker compose exec web python manage.py seed_demo
 
 Open `http://localhost:8000`.
 
-Without Docker (needs a local PostgreSQL, or point `DATABASE_URL` at Neon):
+Without Docker (uses a local SQLite file by default; set `DATABASE_URL` in `.env` for PostgreSQL):
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate

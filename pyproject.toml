@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.test_settings"
+python_files = ["test_*.py"]
+testpaths = ["links/tests", "accounts/tests"]
+addopts = "--cov --cov-report=term-missing"
+filterwarnings = ["ignore:No directory at:UserWarning"]
+
+[tool.coverage.run]
+source = ["links", "accounts"]
+omit = ["*/migrations/*", "*/tests/*"]

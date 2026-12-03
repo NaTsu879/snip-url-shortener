@@ -51,7 +51,7 @@ TOTAL_CLICKS = 3000
 
 
 def pick(rng, weighted):
-    values, weights = zip(*weighted)
+    values, weights = zip(*weighted, strict=True)
     return rng.choices(values, weights=weights, k=1)[0]
 
 
